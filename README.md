@@ -4,6 +4,9 @@ Site estático, sem dependências. Avalia sua carteira de investimentos de acord
 
 ## Abas
 
+Quatro abas principais: **Geral** (patrimônio total, as 3 carteiras, lembretes e o que fazer no mês), **Longo prazo** (o diagnóstico abaixo), **Carro** (objetivos: projeção, onde está o dinheiro, cadastro e edição) e **Reserva** (saldo, meta e quantos meses de gastos cobre). As demais ficam na linha de baixo.
+
+
 - **Diagnóstico**: nota de 0 a 100, alocação atual comparada com a meta ajustada ao cenário, ação sugerida para cada ativo (vender, reduzir, comprar mais, manter) com o motivo, e o que incluir na carteira.
 - **Análise de ativos**: avalia ETFs (taxa, diversificação, países, P/L médio; inclui ETFs americanos como o VT) e os fundamentos de cada ação (P/L, P/VP, dividend yield, ROE, margem, dívida, crescimento) e de cada FII (P/VP, dividend yield comparado ao CDI, vacância, número de imóveis ou CRIs), com nota de 0 a 10. Para ações, os dados vêm automaticamente da brapi.dev; para FIIs, a maior parte é preenchida à mão. P/L, P/VP, ROE e margem das ações são comparados com a mediana do setor (calculada automaticamente). Cada ação tem preço-teto por Graham e Bazin, e cada FII tem o valor patrimonial por cota. Ativos com fundamentos fracos passam a "Avaliar" no diagnóstico e deixam de receber aportes no plano.
 - **Estilo e controle das ações**: cada ação é classificada como dividendos, crescimento ou misto, e como estatal ou privada. O Diagnóstico mostra a exposição da carteira e o que o cenário (juros, inflação, eleição) indica. A aba Análise traz uma triagem automática de ideias (dividendos de qualidade e crescimento a preço razoável, até 2 por setor) e as ações da carteira candidatas a sair.

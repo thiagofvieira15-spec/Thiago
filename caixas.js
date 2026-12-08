@@ -194,7 +194,7 @@ function cardCaixas() {
           Onde aplicar: ${veiculoObjetivo(p.n)}</p>
       </div>`;
     }).join('')}
-    <p class="dica">Rendimento estimado de ${pct(taxaLiquidaMes() * 100, 2)} ao mês líquido (Selic de ${f2(cenario().selic)}% com IR de 15%). Edite os objetivos na aba Carteira.</p>
+    <p class="dica">Rendimento estimado de ${pct(taxaLiquidaMes() * 100, 2)} ao mês líquido (Selic de ${f2(cenario().selic)}% com IR de 15%). Edite os objetivos na aba Carro e objetivos.</p>
   </div>`;
 }
 
@@ -248,31 +248,32 @@ function cardPoda() {
 
 function renderGestaoObjetivos() {
   const el = $('#objetivos-conteudo');
-  if (!el) return;
-  const ef = escudoFiscal();
-  el.innerHTML = `
-  <div class="card">
-    <h2>Objetivos de curto e médio prazo</h2>
-    <p class="dica" style="margin-top:0">Marque na lista de ativos, em "Carteira", os títulos que guardam esse dinheiro como <strong>Objetivos</strong>. Eles ficam fora da alocação de longo prazo.</p>
-    ${objetivos().length ? `<div class="tabela-wrap"><table>
-      <thead><tr><th>Objetivo</th><th class="num">Valor</th><th>Quando</th><th class="num">Aporte/mês</th><th></th></tr></thead>
-      <tbody>${objetivos().map((o) => `<tr><td>${esc(o.nome)}</td><td class="num">${fmt(o.valor)}</td><td>${mesBRCurto(o.data)}</td><td class="num">${fmt(o.aporte || 0)}</td>
-        <td><button class="btn perigo mini" type="button" data-remover-obj="${esc(o.id)}">Remover</button></td></tr>`).join('')}</tbody>
-    </table></div>` : ''}
-    <form id="form-objetivo" class="grade-form">
-      <label>Objetivo<input id="obj-nome" required placeholder="Ex.: carro à vista"></label>
-      <label>Valor (R$)<input id="obj-valor" type="number" min="0" step="100" required></label>
-      <label>Mês e ano<input id="obj-data" type="month" required></label>
-      <label>Aporte mensal (R$)<input id="obj-aporte" type="number" min="0" step="50"></label>
-      <div class="acoes-form"><button class="btn" type="submit">Adicionar</button></div>
-    </form>
-    <form id="form-meta-reserva" class="grade-form" style="margin-top:12px">
-      <label>Meta da reserva de emergência (R$)<input id="meta-reserva" type="number" min="0" step="500" value="${estado.metaReserva || ''}"></label>
-      <div class="acoes-form"><button class="btn sec" type="submit">Salvar</button></div>
-    </form>
-  </div>
-
-  <div class="card">
+  if (el) {
+    el.innerHTML = `
+    <div class="card">
+      <h2>Seus objetivos</h2>
+      ${objetivos().length ? `<div class="tabela-wrap"><table>
+        <thead><tr><th>Objetivo</th><th class="num">Valor</th><th>Quando</th><th class="num">Aporte/mês</th><th></th></tr></thead>
+        <tbody>${objetivos().map((o) => `<tr><td>${esc(o.nome)}</td><td class="num">${fmt(o.valor)}</td><td>${mesBRCurto(o.data)}</td><td class="num">${fmt(o.aporte || 0)}</td>
+          <td><button class="btn sec mini" type="button" data-editar-obj="${esc(o.id)}">Editar</button>
+          <button class="btn perigo mini" type="button" data-remover-obj="${esc(o.id)}">Remover</button></td></tr>`).join('')}</tbody>
+      </table></div>` : '<p class="dica" style="margin-top:0">Nenhum objetivo cadastrado.</p>'}
+      <h3 id="obj-titulo">Adicionar objetivo</h3>
+      <form id="form-objetivo" class="grade-form">
+        <input type="hidden" id="obj-id">
+        <label>Objetivo<input id="obj-nome" required placeholder="Ex.: carro à vista"></label>
+        <label>Valor (R$)<input id="obj-valor" type="number" min="0" step="100" required></label>
+        <label>Mês e ano<input id="obj-data" type="month" required></label>
+        <label>Aporte mensal (R$)<input id="obj-aporte" type="number" min="0" step="50"></label>
+        <div class="acoes-form"><button class="btn" type="submit" id="obj-salvar">Adicionar</button></div>
+      </form>
+      <p class="dica">Os títulos que guardam esse dinheiro ficam marcados como <strong>Objetivos</strong> na aba Carteira (campo "Carteira" de cada ativo).</p>
+    </div>`;
+  }
+  const ex = $('#escudo-conteudo');
+  if (ex) {
+    const ef = escudoFiscal();
+    ex.innerHTML = `<div class="card">
     <h2>Vendas de ações neste mês (isenção de ${fmt(ISENCAO_ACOES)})</h2>
     <div class="barra-linha">
       <div class="cab"><span>${fmt(ef.vendido)} vendidos em ${mesBRCurto(mesAtual())}</span><span class="num">livre: ${fmt(ef.livre)}</span></div>
@@ -287,15 +288,18 @@ function renderGestaoObjetivos() {
     </form>
     ${vendasDoMes().length ? `<ul class="limpa">${vendasDoMes().map((v) => `<li>${new Date(v.data).toLocaleDateString('pt-BR')}: ${esc(v.ativo)} · ${fmt(v.valor)} · ${v.lucro >= 0 ? 'lucro' : 'prejuízo'} ${fmt(Math.abs(v.lucro))} <button class="btn perigo mini" type="button" data-remover-venda="${esc(v.id)}">x</button></li>`).join('')}</ul>` : ''}
   </div>`;
+  }
 }
 
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'form-objetivo') {
     e.preventDefault();
-    estado.objetivos = [...(estado.objetivos || []), {
-      id: String(Date.now()), nome: $('#obj-nome').value.trim(), valor: Number($('#obj-valor').value) || 0,
+    const editando = $('#obj-id').value;
+    const novo = {
+      id: editando || String(Date.now()), nome: $('#obj-nome').value.trim(), valor: Number($('#obj-valor').value) || 0,
       data: $('#obj-data').value, aporte: Number($('#obj-aporte').value) || 0,
-    }];
+    };
+    estado.objetivos = editando ? (estado.objetivos || []).map((o) => (o.id === editando ? novo : o)) : [...(estado.objetivos || []), novo];
   } else if (e.target.id === 'form-meta-reserva') {
     e.preventDefault();
     estado.metaReserva = Number($('#meta-reserva').value) || 0;
@@ -312,10 +316,25 @@ document.addEventListener('submit', (e) => {
   } else return;
   salvar();
   renderGestaoObjetivos();
+  if (typeof renderVisoes === 'function') renderVisoes();
   if (estado.perfil) renderDiagnostico();
 });
 
 document.addEventListener('click', (e) => {
+  const ed = e.target.closest('[data-editar-obj]');
+  if (ed) {
+    const o = (estado.objetivos || []).find((x) => x.id === ed.dataset.editarObj);
+    if (!o) return;
+    $('#obj-id').value = o.id;
+    $('#obj-nome').value = o.nome;
+    $('#obj-valor').value = o.valor;
+    $('#obj-data').value = o.data;
+    $('#obj-aporte').value = o.aporte || '';
+    $('#obj-titulo').textContent = `Editar: ${o.nome}`;
+    $('#obj-salvar').textContent = 'Salvar alterações';
+    $('#form-objetivo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   const o = e.target.closest('[data-remover-obj]');
   const v = e.target.closest('[data-remover-venda]');
   if (!o && !v) return;
@@ -323,6 +342,7 @@ document.addEventListener('click', (e) => {
   if (v) estado.vendas = (estado.vendas || []).filter((x) => x.id !== v.dataset.removerVenda);
   salvar();
   renderGestaoObjetivos();
+  if (typeof renderVisoes === 'function') renderVisoes();
   if (estado.perfil) renderDiagnostico();
 });
 

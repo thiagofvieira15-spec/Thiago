@@ -346,6 +346,7 @@ function abrirAba(id) {
   document.querySelectorAll('.aba').forEach((x) => x.classList.toggle('ativa', x.dataset.aba === id));
   document.querySelectorAll('.painel').forEach((p) => p.classList.toggle('ativo', p.id === id));
   if (id === 'diagnostico') renderDiagnostico();
+  if (['geral', 'objetivos', 'reserva'].includes(id) && typeof renderVisoes === 'function') renderVisoes();
   if (id === 'cenario') renderCenario();
   if (id === 'analise') renderAnalise();
   if (id === 'rotina' && typeof renderRotina === 'function') renderRotina();
@@ -942,8 +943,6 @@ function renderDiagnostico() {
   const escala = Math.max(...linhas.map((l) => Math.max(l.atual, l.meta)), 1);
 
   alvo.innerHTML = `
-    ${typeof cardLembretes === 'function' ? cardLembretes() : ''}
-    ${typeof cardCaixas === 'function' ? cardCaixas() : ''}
     <div class="cols bloco">
       <div class="card">
         <h2>Nota da carteira</h2>
@@ -1281,6 +1280,7 @@ function renderTudo() {
   if (typeof renderGestaoObjetivos === 'function') renderGestaoObjetivos();
   if (typeof renderRotina === 'function') renderRotina();
   if (typeof renderPlanejamento === 'function') renderPlanejamento();
+  if (typeof renderVisoes === 'function') renderVisoes();
   $('#resultado-plano').innerHTML = '';
 }
 
